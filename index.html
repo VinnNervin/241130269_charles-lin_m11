@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Greenhouse Dashboard</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Smart Greenhouse</h1>
+      <p>Monitoring Tanaman Berbasis Internet of Things</p>
+    </header>
+
+    <div class="login-box" id="loginBox">
+      <h2>Login Dashboard</h2>
+
+      <p>Masukkan akun Firebase Anda.</p>
+
+      <input type="email" id="email" placeholder="Email" />
+
+      <input type="password" id="password" placeholder="Password" />
+
+      <button onclick="login()" style="width: 100%">Login</button>
+
+      <p id="error"></p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container hidden" id="dashboard">
+      <div class="topbar">
+        <div>
+          <h2>Monitoring Greenhouse</h2>
+          <p id="connectionStatus">Menghubungkan...</p>
+        </div>
+
+        <button onclick="logout()">Logout</button>
+      </div>
+
+      <div class="cards">
+        <div class="card" id="temperatureCard">
+          <h3>Suhu Udara</h3>
+          <div class="value" id="temperature">-- °C</div>
+          <div class="status" id="temperatureStatus">--</div>
+        </div>
+
+        <div class="card" id="humidityCard">
+          <h3>Kelembaban Udara</h3>
+          <div class="value" id="humidity">-- %</div>
+          <div class="status" id="humidityStatus">--</div>
+        </div>
+
+        <div class="card" id="soilCard">
+          <h3>Kelembaban Tanah</h3>
+          <div class="value" id="soilMoisture">-- %</div>
+          <div class="status" id="soilStatus">--</div>
+        </div>
+
+        <div class="card" id="lightCard">
+          <h3>Intensitas Cahaya</h3>
+          <div class="value" id="lightLevel">-- %</div>
+          <div class="status" id="lightStatus">--</div>
+        </div>
+
+        <div class="card led-card" id="ledCard">
+          <h3>Status LED</h3>
+          <div class="value" id="led">--</div>
+          <div class="status" id="ledStatus">--</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-box">
+        <h3>Grafik Suhu Udara</h3>
+        <canvas id="temperatureChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>Grafik Kelembaban Tanah</h3>
+        <canvas id="soilChart"></canvas>
+      </div>
+      </div>
+
+      <p id="lastUpdate">Belum ada data.</p>
+    </div>
+
+    <footer>241130269 @Charles Lin</footer>
+
+  <script src="main.js"></script>
+  </body>
+</html>
