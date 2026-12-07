@@ -368,3 +368,9 @@ function mulaiMonitoring() {
     updateControlStatus();
   });
 }
+
+
+window.login = login;
+window.logout = logout;
+window.setControlMode = setControlMode;
+window.setManualLed = setManualLed;
