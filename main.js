@@ -130,6 +130,60 @@ function isLedOn(value) {
     (typeof value === "string" && value.toLowerCase() === "true");
 }
 
+let currentControl = {
+  mode: "auto",
+  manualLed: false,
+};
+
+function updateControlStatus() {
+  const status = document.getElementById("controlStatus");
+  const manualControls = document.getElementById("manualControls");
+  const autoButton = document.getElementById("autoModeButton");
+  const manualButton = document.getElementById("manualModeButton");
+
+  if (!status || !manualControls || !autoButton || !manualButton) return;
+
+  const isManual = currentControl.mode === "manual";
+  status.innerText = isManual
+    ? "Manual aktif — LED dikontrol dashboard"
+    : "Otomatis aktif — histeresis kelembaban tanah 30–40%";
+
+  manualControls.classList.toggle("visible", isManual);
+  autoButton.classList.toggle("active", !isManual);
+  manualButton.classList.toggle("active", isManual);
+}
+
+function setControlMode(mode) {
+  if (mode !== "auto" && mode !== "manual") return;
+
+  db.ref("/greenhouse/control/mode").set(mode)
+    .then(() => {
+      currentControl.mode = mode;
+      updateControlStatus();
+    })
+    .catch((error) => {
+      document.getElementById("controlStatus").innerText =
+        "Gagal mengubah mode: " + error.message;
+    });
+}
+
+function setManualLed(isOn) {
+  if (currentControl.mode !== "manual") {
+    document.getElementById("controlStatus").innerText =
+      "Aktifkan mode Manual terlebih dahulu";
+    return;
+  }
+
+  db.ref("/greenhouse/control/manualLed").set(isOn)
+    .then(() => {
+      currentControl.manualLed = isOn;
+    })
+    .catch((error) => {
+      document.getElementById("controlStatus").innerText =
+        "Gagal mengubah LED: " + error.message;
+    });
+}
+
 function mulaiMonitoring() {
   if (monitoringStarted) return;
 
@@ -295,4 +349,22 @@ function mulaiMonitoring() {
       connectionStatus.innerText = "Gagal membaca Firebase: " + error.message;
     },
   );
+
+  db.ref("/greenhouse/control").on("value", (snapshot) => {
+    const control = snapshot.val();
+
+    if (!control) {
+      currentControl.mode = "auto";
+      currentControl.manualLed = false;
+      db.ref("/greenhouse/control").update({
+        mode: "auto",
+        manualLed: false,
+      });
+    } else {
+      currentControl.mode = control.mode === "manual" ? "manual" : "auto";
+      currentControl.manualLed = isLedOn(control.manualLed);
+    }
+
+    updateControlStatus();
+  });
 }
